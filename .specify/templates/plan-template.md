@@ -31,7 +31,10 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- **Code Quality Discipline**: Document lint/format/static-analysis coverage plus any planned documentation updates. Flag gaps with mitigation tasks.
+- **Testing Standards**: Map each requirement to the specific tests that will cover it (unit, contract, integration). No uncovered behavior may enter implementation.
+- **User Experience Consistency**: Capture UX patterns, terminology, and accessibility considerations; describe how acceptance criteria will be validated.
+- **Performance Requirements**: Define measurable budgets (latency, throughput, memory) and explain how instrumentation/metrics will verify them.
 
 ## Project Structure
 

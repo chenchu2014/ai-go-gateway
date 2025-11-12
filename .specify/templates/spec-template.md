@@ -5,6 +5,9 @@
 **Status**: Draft  
 **Input**: User description: "$ARGUMENTS"
 
+> **Constitution Alignment**  
+> Specs MUST articulate how the feature upholds code quality, testing, UX consistency, and performance budgets. Use the dedicated sections below to capture concrete commitments.
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--
@@ -99,6 +102,13 @@
 
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 - **[Entity 2]**: [What it represents, relationships to other entities]
+
+### Quality, Testing, and Performance Constraints *(mandatory)*
+
+- **Code Quality Commitments**: [Lint/format/static analysis expectations, documentation updates]
+- **Testing Strategy**: [Planned unit/contract/integration coverage mapped to requirements]
+- **UX Consistency Notes**: [Terminology, interaction patterns, accessibility standards]
+- **Performance Budgets**: [e.g., "<150ms p95 response", "<200MB RSS"] plus measurement approach]
 
 ## Success Criteria *(mandatory)*
 

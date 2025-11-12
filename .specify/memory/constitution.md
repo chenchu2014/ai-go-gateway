@@ -1,50 +1,75 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version: 0.0.0 -> 1.0.0
+Modified Principles:
+- [PRINCIPLE_1_NAME] -> I. Code Quality Discipline
+- [PRINCIPLE_2_NAME] -> II. Testing Standards
+- [PRINCIPLE_3_NAME] -> III. User Experience Consistency
+- [PRINCIPLE_4_NAME] -> IV. Performance Requirements
+Added Sections:
+- Engineering Constraints & Standards
+- Development Workflow & Quality Gates
+Removed Sections:
+- None
+Templates:
+- ✅ .specify/templates/plan-template.md (Constitution Check ties to quality/testing/UX/performance gates)
+- ✅ .specify/templates/spec-template.md (calls for UX + performance criteria and test mapping)
+- ✅ .specify/templates/tasks-template.md (task guidance for code quality, testing, UX, performance)
+Follow-up TODOs:
+- None
+-->
+
+# AI Go Gateway Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Code Quality Discipline
+- Every change MUST pass automated linting, formatting, and static analysis configured in the repo.
+- Code reviews MUST block merges until readability, maintainability, and dependency hygiene issues are resolved.
+- Shared components MUST be documented (public APIs, invariants, failure modes) before they are reused.
+*Rationale*: Clean code and documentation reduce onboarding time and defect rates in this gateway project.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Testing Standards
+- Tests MUST exist before implementation for every new behavior (unit + contract or integration as applicable).
+- CI MUST run the entire test suite on each commit; a failing test blocks release.
+- Regression tests MUST be added for every bug fix to prevent recurrence.
+*Rationale*: The gateway handles AI traffic; untested changes are unacceptable production risks.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. User Experience Consistency
+- Flows MUST preserve consistent terminology, response formats, and error messaging across surfaces.
+- UX changes MUST include acceptance criteria describing expected interaction patterns and accessibility.
+- Documentation and quickstarts MUST be updated whenever UX changes impact user-facing behavior.
+*Rationale*: Stable, predictable UX protects developer trust and reduces support load.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Performance Requirements
+- Features MUST declare performance budgets (latency, throughput, memory) and measurement plans in specs.
+- Implementations MUST include instrumentation/logging sufficient to confirm budgets in staging.
+- Any regression above 10% of agreed budgets MUST trigger mitigation tasks before release.
+*Rationale*: The gateway sits on latency-critical paths; performance regressions cascade to downstream AI services.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+## Engineering Constraints & Standards
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- Preferred language: Go 1.21.x with modules; deviations require technical justification in the plan.
+- Dependencies MUST be pinned with documented upgrade cadence; unmaintained packages are forbidden.
+- Observability: structured logs, request IDs, and basic metrics (p95 latency, error rate) are mandatory in all new services.
+- Security baselines: secrets never land in source control; use environment variables or secret managers.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Development Workflow & Quality Gates
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Specifications capture user stories, UX acceptance criteria, and performance budgets before coding begins.
+- Implementation plans enumerate Constitution Check gates and document mitigations for any violations.
+- Phase 0 research resolves outstanding `NEEDS CLARIFICATION` items; coding cannot proceed while any remain.
+- Each feature completes: spec → plan → research → design artifacts → tasks → implementation; skipping stages is prohibited.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+1. This constitution supersedes conflicting guidance; exceptions require written approval from repository owners plus remediation tasks.
+2. Amendments require:
+   - Documented rationale
+   - Version bump per semantic rules
+   - Updates to affected templates/artifacts
+   - Notification in the project changelog or equivalent.
+3. Compliance reviews accompany every pull request; reviewers cite principle/section numbers when requesting changes.
+4. Violations are logged with owner, impact, and fix deadline; unresolved violations block release cut.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-11-11 | **Last Amended**: 2025-11-11
