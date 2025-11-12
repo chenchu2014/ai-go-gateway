@@ -1,0 +1,18 @@
+{
+  "id": "openai",
+  "name": "OpenAI GPT-4",
+  "vendor_type": "OPENAI",
+  "regions": ["us-east-1"],
+  "status": "ACTIVE",
+  "capabilities": {
+    "supports_streaming": true,
+    "supports_tools": true,
+    "max_tokens": 8192,
+    "embedding": true
+  },
+  "endpoint": "https://api.openai.com/v1",
+  "auth_ref": "llm/openai",
+  "latency_slo_ms": 400,
+  "failover_priority": 1
+}
+

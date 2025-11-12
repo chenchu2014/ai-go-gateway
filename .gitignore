@@ -1,0 +1,53 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+
+# Test binary
+*.test
+*.out
+
+# Go workspace
+.gocache/
+.goenv/
+
+# Coverage
+*.coverprofile
+coverage.html
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Codex
+.codex/
+
+# Dependencies
+vendor/
+
+# Environment
+.env
+.env.local
+
+# Temporary files
+tmp/
+*.tmp
+
+# Observability data
+.otel-cache/
+*.log
+
+# Build artifacts
+*.pb.go
+!third_party/**/*.pb.go

@@ -1,0 +1,173 @@
+syntax = "proto3";
+
+package langchain4j.orchestrator.v1;
+
+option go_package = "personal/ai-go-gateway/internal/providers/langchain4jpb;langchain4jpb";
+
+// OrchestratorService provides unified access to LLM providers via LangChain4j bridge.
+service OrchestratorService {
+  // ChatCompletion sends a chat completion request to the specified provider.
+  rpc ChatCompletion(ChatCompletionRequest) returns (ChatCompletionResponse);
+  
+  // StreamChatCompletion streams chat completion responses.
+  rpc StreamChatCompletion(ChatCompletionRequest) returns (stream ChatCompletionResponse);
+  
+  // Embedding generates embeddings for the given text.
+  rpc Embedding(EmbeddingRequest) returns (EmbeddingResponse);
+  
+  // HealthCheck verifies provider health and returns status metadata.
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+// ChatCompletionRequest represents a chat completion request.
+message ChatCompletionRequest {
+  // provider_id identifies the target LLM provider (must match ProviderProfile.id).
+  string provider_id = 1;
+  
+  // model specifies the model name (e.g., "gpt-4", "ernie-bot").
+  string model = 2;
+  
+  // messages contains the conversation history.
+  repeated ChatMessage messages = 3;
+  
+  // temperature controls randomness (0.0-2.0).
+  optional float temperature = 4;
+  
+  // max_tokens limits the response length.
+  optional int32 max_tokens = 5;
+  
+  // top_p controls nucleus sampling.
+  optional float top_p = 6;
+  
+  // stream indicates whether to stream the response.
+  bool stream = 7;
+  
+  // timeout_ms specifies the request timeout in milliseconds.
+  optional int32 timeout_ms = 8;
+  
+  // metadata contains additional provider-specific parameters.
+  map<string, string> metadata = 9;
+}
+
+// ChatMessage represents a single message in the conversation.
+message ChatMessage {
+  // role identifies the message sender (system, user, assistant, tool).
+  string role = 1;
+  
+  // content contains the message text.
+  string content = 2;
+  
+  // name optionally specifies the author name.
+  optional string name = 3;
+}
+
+// ChatCompletionResponse represents the provider's response.
+message ChatCompletionResponse {
+  // request_id ties back to the gateway request ID.
+  string request_id = 1;
+  
+  // provider_id echoes the requested provider.
+  string provider_id = 2;
+  
+  // model echoes the model used.
+  string model = 3;
+  
+  // choices contains response alternatives.
+  repeated ChatChoice choices = 4;
+  
+  // usage reports token consumption.
+  optional Usage usage = 5;
+  
+  // finish_reason indicates why generation stopped.
+  string finish_reason = 6;
+  
+  // latency_ms reports the provider latency.
+  int64 latency_ms = 7;
+  
+  // error contains error details if the request failed.
+  optional Error error = 8;
+}
+
+// ChatChoice represents one response alternative.
+message ChatChoice {
+  // index identifies this choice.
+  int32 index = 1;
+  
+  // message contains the assistant's response.
+  ChatMessage message = 2;
+  
+  // finish_reason explains why this choice ended.
+  string finish_reason = 3;
+}
+
+// Usage tracks token consumption.
+message Usage {
+  int32 prompt_tokens = 1;
+  int32 completion_tokens = 2;
+  int32 total_tokens = 3;
+}
+
+// EmbeddingRequest generates embeddings.
+message EmbeddingRequest {
+  string provider_id = 1;
+  string model = 2;
+  
+  // input can be a single string or multiple texts.
+  repeated string input = 3;
+  
+  optional int32 timeout_ms = 4;
+  map<string, string> metadata = 5;
+}
+
+// EmbeddingResponse returns the generated embeddings.
+message EmbeddingResponse {
+  string request_id = 1;
+  string provider_id = 2;
+  string model = 3;
+  
+  repeated Embedding embeddings = 4;
+  
+  optional Usage usage = 5;
+  int64 latency_ms = 6;
+  optional Error error = 7;
+}
+
+// Embedding represents a single embedding vector.
+message Embedding {
+  int32 index = 1;
+  repeated float vector = 2;
+}
+
+// HealthCheckRequest checks provider availability.
+message HealthCheckRequest {
+  string provider_id = 1;
+}
+
+// HealthCheckResponse reports provider health.
+message HealthCheckResponse {
+  string provider_id = 1;
+  
+  // status indicates provider health (HEALTHY, DEGRADED, UNAVAILABLE).
+  string status = 2;
+  
+  // latency_ms reports the health check latency.
+  int64 latency_ms = 3;
+  
+  // metadata provides additional status details.
+  map<string, string> metadata = 4;
+  
+  optional Error error = 5;
+}
+
+// Error represents a structured error.
+message Error {
+  // code identifies the error type (e.g., "RATE_LIMIT", "INVALID_REQUEST").
+  string code = 1;
+  
+  // message provides a human-readable description.
+  string message = 2;
+  
+  // details contains additional error context.
+  map<string, string> details = 3;
+}
+

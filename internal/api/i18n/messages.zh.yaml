@@ -1,0 +1,111 @@
+# 中文错误消息
+
+errors:
+  # 通用错误
+  internal_server_error:
+    code: "INTERNAL_SERVER_ERROR"
+    message: "服务器内部错误"
+    description: "请稍后重试，如果问题持续存在请联系技术支持"
+  
+  bad_request:
+    code: "BAD_REQUEST"
+    message: "请求无效"
+    description: "请求格式错误或缺少必需参数"
+  
+  unauthorized:
+    code: "UNAUTHORIZED"
+    message: "需要身份验证"
+    description: "必须提供有效的凭证才能访问此资源"
+  
+  forbidden:
+    code: "FORBIDDEN"
+    message: "访问被拒绝"
+    description: "您没有权限访问此资源"
+  
+  not_found:
+    code: "NOT_FOUND"
+    message: "资源未找到"
+    description: "请求的资源不存在"
+  
+  method_not_allowed:
+    code: "METHOD_NOT_ALLOWED"
+    message: "方法不允许"
+    description: "此端点不支持使用的 HTTP 方法"
+  
+  # 治理错误
+  rate_limit_exceeded:
+    code: "RATE_LIMIT_EXCEEDED"
+    message: "速率限制超限"
+    description: "您已超过允许的请求速率，请在 {retry_after} 秒后重试"
+  
+  burst_limit_exceeded:
+    code: "BURST_LIMIT_EXCEEDED"
+    message: "短时间内请求过多"
+    description: "请降低请求频率，并在 {retry_after} 毫秒后重试"
+  
+  quota_exceeded:
+    code: "QUOTA_EXCEEDED"
+    message: "令牌配额已耗尽"
+    description: "您的令牌配额已用完，将在 {reset_at} 重置"
+  
+  policy_violation:
+    code: "POLICY_VIOLATION"
+    message: "违反策略"
+    description: "此请求违反租户策略：{reason}"
+  
+  # 提供商错误
+  provider_unavailable:
+    code: "PROVIDER_UNAVAILABLE"
+    message: "提供商不可用"
+    description: "请求的提供商当前不可用，请稍后重试"
+  
+  provider_error:
+    code: "PROVIDER_ERROR"
+    message: "提供商错误"
+    description: "大模型提供商返回错误：{error}"
+  
+  provider_timeout:
+    code: "PROVIDER_TIMEOUT"
+    message: "提供商超时"
+    description: "提供商在允许的时间内未响应"
+  
+  invalid_provider:
+    code: "INVALID_PROVIDER"
+    message: "无效的提供商"
+    description: "指定的提供商 ID 无效"
+  
+  # 请求验证错误
+  invalid_model:
+    code: "INVALID_MODEL"
+    message: "无效的模型"
+    description: "指定的模型对此提供商不可用"
+  
+  invalid_parameters:
+    code: "INVALID_PARAMETERS"
+    message: "参数无效"
+    description: "一个或多个请求参数无效：{details}"
+  
+  missing_required_field:
+    code: "MISSING_REQUIRED_FIELD"
+    message: "缺少必需字段"
+    description: "请求中缺少必需字段 '{field}'"
+  
+  # 配置错误
+  configuration_error:
+    code: "CONFIGURATION_ERROR"
+    message: "配置错误"
+    description: "服务器配置无效或不完整"
+  
+  tenant_not_found:
+    code: "TENANT_NOT_FOUND"
+    message: "租户未找到"
+    description: "指定的租户不存在或已停用"
+
+# 成功消息
+success:
+  request_completed:
+    message: "请求成功完成"
+  
+  operation_successful:
+    message: "操作成功完成"
+

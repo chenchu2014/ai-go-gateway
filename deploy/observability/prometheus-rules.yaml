@@ -1,0 +1,61 @@
+groups:
+  - name: gateway_alerts
+    interval: 30s
+    rules:
+      # High error rate alert
+      - alert: HighErrorRate
+        expr: |
+          rate(gateway_requests_total{status=~"5.."}[5m])
+          /
+          rate(gateway_requests_total[5m])
+          > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }} for {{ $labels.service }}"
+      
+      # Rate limit violations
+      - alert: HighRateLimitViolations
+        expr: rate(gateway_rate_limit_exceeded_total[5m]) > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High rate of rate limit violations"
+          description: "{{ $value }} rate limit violations per second for tenant {{ $labels.tenant_id }}"
+      
+      # Provider availability
+      - alert: ProviderUnavailable
+        expr: gateway_provider_available{status="unavailable"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Provider unavailable"
+          description: "Provider {{ $labels.provider_id }} has been unavailable for 5 minutes"
+      
+      # High latency
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            rate(gateway_request_duration_seconds_bucket[5m])
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High request latency"
+          description: "95th percentile latency is {{ $value }}s"
+      
+      # Telemetry loss
+      - alert: TelemetryLoss
+        expr: rate(gateway_telemetry_dropped_total[5m]) > 0.01
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Telemetry data loss detected"
+          description: "Dropping {{ $value }} telemetry events per second"
+

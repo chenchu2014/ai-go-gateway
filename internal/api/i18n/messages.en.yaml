@@ -1,0 +1,111 @@
+# English Error Messages
+
+errors:
+  # General errors
+  internal_server_error:
+    code: "INTERNAL_SERVER_ERROR"
+    message: "An internal server error occurred"
+    description: "Please try again later or contact support if the problem persists"
+  
+  bad_request:
+    code: "BAD_REQUEST"
+    message: "Invalid request"
+    description: "The request could not be understood or was missing required parameters"
+  
+  unauthorized:
+    code: "UNAUTHORIZED"
+    message: "Authentication required"
+    description: "Valid credentials must be provided to access this resource"
+  
+  forbidden:
+    code: "FORBIDDEN"
+    message: "Access denied"
+    description: "You do not have permission to access this resource"
+  
+  not_found:
+    code: "NOT_FOUND"
+    message: "Resource not found"
+    description: "The requested resource does not exist"
+  
+  method_not_allowed:
+    code: "METHOD_NOT_ALLOWED"
+    message: "Method not allowed"
+    description: "The HTTP method used is not supported for this endpoint"
+  
+  # Governance errors
+  rate_limit_exceeded:
+    code: "RATE_LIMIT_EXCEEDED"
+    message: "Rate limit exceeded"
+    description: "You have exceeded the allowed request rate. Please retry after {retry_after} seconds"
+  
+  burst_limit_exceeded:
+    code: "BURST_LIMIT_EXCEEDED"
+    message: "Too many requests in a short time"
+    description: "Please slow down and retry after {retry_after} milliseconds"
+  
+  quota_exceeded:
+    code: "QUOTA_EXCEEDED"
+    message: "Token quota exceeded"
+    description: "Your token quota has been exhausted. Resets at {reset_at}"
+  
+  policy_violation:
+    code: "POLICY_VIOLATION"
+    message: "Policy violation"
+    description: "This request violates tenant policy: {reason}"
+  
+  # Provider errors
+  provider_unavailable:
+    code: "PROVIDER_UNAVAILABLE"
+    message: "Provider unavailable"
+    description: "The requested provider is currently unavailable. Please try again later"
+  
+  provider_error:
+    code: "PROVIDER_ERROR"
+    message: "Provider error"
+    description: "The LLM provider returned an error: {error}"
+  
+  provider_timeout:
+    code: "PROVIDER_TIMEOUT"
+    message: "Provider timeout"
+    description: "The provider did not respond within the allowed time"
+  
+  invalid_provider:
+    code: "INVALID_PROVIDER"
+    message: "Invalid provider"
+    description: "The specified provider ID is not valid"
+  
+  # Request validation errors
+  invalid_model:
+    code: "INVALID_MODEL"
+    message: "Invalid model"
+    description: "The specified model is not available for this provider"
+  
+  invalid_parameters:
+    code: "INVALID_PARAMETERS"
+    message: "Invalid parameters"
+    description: "One or more request parameters are invalid: {details}"
+  
+  missing_required_field:
+    code: "MISSING_REQUIRED_FIELD"
+    message: "Missing required field"
+    description: "Required field '{field}' is missing from the request"
+  
+  # Configuration errors
+  configuration_error:
+    code: "CONFIGURATION_ERROR"
+    message: "Configuration error"
+    description: "Server configuration is invalid or incomplete"
+  
+  tenant_not_found:
+    code: "TENANT_NOT_FOUND"
+    message: "Tenant not found"
+    description: "The specified tenant does not exist or is inactive"
+
+# Success messages
+success:
+  request_completed:
+    message: "Request completed successfully"
+  
+  operation_successful:
+    message: "Operation completed successfully"
+

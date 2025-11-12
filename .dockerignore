@@ -1,0 +1,25 @@
+# Ignore VCS metadata
+.git
+.gitignore
+
+# Node/Golang artifacts and caches
+node_modules/
+vendor/
+bin/
+build/
+dist/
+coverage/
+*.log
+*.tmp
+
+# Environment / secrets
+.env
+.env.*
+
+# IDE / OS files
+.DS_Store
+.vscode/
+.idea/
+
+# Specs and docs not needed in image (optional include as needed)
+specs/

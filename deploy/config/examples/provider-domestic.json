@@ -1,0 +1,18 @@
+{
+  "id": "domestic_llm",
+  "name": "国内大模型",
+  "vendor_type": "DOMESTIC",
+  "regions": ["cn-beijing"],
+  "status": "ACTIVE",
+  "capabilities": {
+    "supports_streaming": true,
+    "supports_tools": false,
+    "max_tokens": 2048,
+    "embedding": true
+  },
+  "endpoint": "https://api.domestic-llm.com/v1",
+  "auth_ref": "llm/domestic_llm",
+  "latency_slo_ms": 500,
+  "failover_priority": 2
+}
+

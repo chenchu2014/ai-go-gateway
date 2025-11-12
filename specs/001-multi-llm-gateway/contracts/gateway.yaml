@@ -1,0 +1,333 @@
+openapi: 3.0.3
+info:
+  title: Multi-LLM Gateway API
+  version: 0.1.0
+  description: >
+    Gin-based gateway exposing normalized endpoints for multiple LLM providers.
+    Responses include bilingual metadata (zh-CN + en-US) and governance context.
+servers:
+  - url: https://gateway.internal.api
+    description: Production
+  - url: https://localhost:8443
+    description: Local development
+security:
+  - ServiceToken: []
+paths:
+  /v1/chat/completions:
+    post:
+      summary: Invoke chat-completion request through the gateway.
+      operationId: createChatCompletion
+      tags: [Chat]
+      security:
+        - ServiceToken: []
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatCompletionRequest'
+      responses:
+        '200':
+          description: Normalized chat completion response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatCompletionResponse'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        '503':
+          $ref: '#/components/responses/ProviderUnavailable'
+        default:
+          $ref: '#/components/responses/GatewayError'
+  /v1/embeddings:
+    post:
+      summary: Request embeddings from a configured provider.
+      operationId: createEmbedding
+      tags: [Embeddings]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmbeddingRequest'
+      responses:
+        '200':
+          description: Embedding vector response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmbeddingResponse'
+        '429':
+          $ref: '#/components/responses/Throttled'
+        default:
+          $ref: '#/components/responses/GatewayError'
+  /v1/providers:
+    get:
+      summary: List providers and their current status/availability.
+      tags: [Providers]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+      responses:
+        '200':
+          description: Provider status list.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  providers:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProviderStatus'
+        default:
+          $ref: '#/components/responses/GatewayError'
+  /v1/governance/policies/{tenantId}:
+    get:
+      summary: Fetch active governance policy snapshot for a tenant.
+      tags: [Governance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Tenant policy snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantPolicy'
+        default:
+          $ref: '#/components/responses/GatewayError'
+components:
+  securitySchemes:
+    ServiceToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TenantHeader:
+      name: X-Tenant-ID
+      in: header
+      required: true
+      schema:
+        type: string
+  responses:
+    Throttled:
+      description: Request rejected due to governance policy.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            throttled:
+              value:
+                error_code: "THROTTLED"
+                message_en: "Tenant exceeded 200 req/min. Retry after 15s."
+                message_zh: "租户超出 200 次/分钟限制，请 15 秒后重试。"
+                retry_after_seconds: 15
+                policy_id: "tenant_demo:v5"
+    ProviderUnavailable:
+      description: All eligible providers failed or degraded.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            provider_down:
+              value:
+                error_code: "PROVIDER_UNAVAILABLE"
+                message_en: "Primary provider degraded; failover exhausted."
+                message_zh: "主提供方降级，所有兜底策略失效。"
+                provider_chain: ["openai", "qwen", "glm"]
+                trace_id: "abc123"
+    GatewayError:
+      description: Generic gateway error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ChatCompletionRequest:
+      type: object
+      required: [messages]
+      properties:
+        provider_hint:
+          type: string
+          description: Optional provider ID preference.
+        routing_strategy:
+          type: string
+          enum: [PRIORITY_LIST, LATENCY_OPTIMIZED, COST_AWARE]
+          default: PRIORITY_LIST
+        messages:
+          type: array
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role:
+                type: string
+                enum: [system, user, assistant, tool]
+              content:
+                type: string
+        temperature:
+          type: number
+          minimum: 0
+          maximum: 2
+          default: 1
+        max_tokens:
+          type: integer
+          minimum: 1
+        tools:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+    ChatCompletionResponse:
+      type: object
+      properties:
+        request_id:
+          type: string
+        provider_id:
+          type: string
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              index:
+                type: integer
+              message:
+                type: object
+                properties:
+                  role:
+                    type: string
+                  content:
+                    type: string
+        usage:
+          type: object
+          properties:
+            prompt_tokens:
+              type: integer
+            completion_tokens:
+              type: integer
+            total_tokens:
+              type: integer
+        governance:
+          type: object
+          properties:
+            policy_id:
+              type: string
+            action:
+              type: string
+              enum: [ALLOW, THROTTLE, QUEUE, FALLBACK]
+            retry_after_seconds:
+              type: integer
+    EmbeddingRequest:
+      type: object
+      required: [input]
+      properties:
+        provider_hint:
+          type: string
+        model:
+          type: string
+        input:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+    EmbeddingResponse:
+      type: object
+      properties:
+        request_id:
+          type: string
+        provider_id:
+          type: string
+        embeddings:
+          type: array
+          items:
+            type: object
+            properties:
+              index:
+                type: integer
+              vector:
+                type: array
+                items:
+                  type: number
+        governance:
+          $ref: '#/components/schemas/ChatCompletionResponse/properties/governance'
+    ProviderStatus:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, DEGRADED, DISABLED]
+        latency_p95_ms:
+          type: integer
+        failover_priority:
+          type: integer
+    TenantPolicy:
+      type: object
+      properties:
+        tenant_id:
+          type: string
+        rate_limit_per_min:
+          type: integer
+        burst_limit:
+          type: integer
+        concurrency_ceiling:
+          type: integer
+        allowed_providers:
+          type: array
+          items:
+            type: string
+        default_provider:
+          type: string
+        retry_strategy:
+          type: string
+          enum: [FAIL_FAST, RETRY, FALLBACK_CHAIN]
+        policy_version:
+          type: integer
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+    ErrorResponse:
+      type: object
+      required: [error_code, message_en, message_zh]
+      properties:
+        error_code:
+          type: string
+        message_en:
+          type: string
+        message_zh:
+          type: string
+        policy_id:
+          type: string
+        provider_chain:
+          type: array
+          items:
+            type: string
+        retry_after_seconds:
+          type: integer
+        trace_id:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: string

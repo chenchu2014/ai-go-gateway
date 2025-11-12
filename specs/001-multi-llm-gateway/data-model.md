@@ -1,0 +1,95 @@
+# Data Model – Multi-LLM Gateway
+
+## ProviderProfile
+- **Fields**
+  - `id` (UUID, immutable, required)
+  - `name` (string, required, unique per deployment)
+  - `vendor_type` (enum: `OPENAI`, `DOMESTIC`, `OPEN_SOURCE`, `CUSTOM`)
+  - `regions` (array[string], at least 1)
+  - `status` (enum: `ACTIVE`, `DEGRADED`, `DISABLED`)
+  - `capabilities` (struct: `supports_streaming`, `supports_tools`, `max_tokens`, `embedding`)
+  - `endpoint` (URL, required)
+  - `auth_ref` (string reference to Vault secret path, required)
+  - `latency_slo_ms` (int, optional, default 400)
+  - `failover_priority` (int, lower = preferred)
+- **Relationships**
+  - Linked to zero or more `TenantPolicy` records through `allowed_providers`.
+  - Mirrors LangChain4j provider IDs; `id` must match the remote orchestrator registry.
+- **Validation**
+  - `endpoint` must be HTTPS.
+  - `regions` cannot mix incompatible compliance zones (e.g., CN + EU) without explicit waiver.
+- **State Transitions**
+  - `ACTIVE` → `DEGRADED` when LangChain4j health probe exceeds error rate threshold; automated fallback engages.
+  - `DEGRADED` → `DISABLED` when operator manually cordons or outages exceed SLA.
+  - `DISABLED` → `ACTIVE` only after successful smoke test run logged.
+
+## TenantPolicy
+- **Fields**
+  - `tenant_id` (UUID/string, required)
+  - `display_name` (string, required)
+  - `allowed_providers` (array[ProviderProfile.id], ≥1)
+  - `default_provider` (ProviderProfile.id, must belong to allowlist)
+  - `rate_limit_per_min` (int ≥1)
+  - `burst_limit` (int ≥ rate_limit_per_min)
+  - `concurrency_ceiling` (int ≥1)
+  - `global_quota_tokens` (int, optional)
+  - `policy_version` (int, auto-increment)
+  - `retry_strategy` (enum: `FAIL_FAST`, `RETRY`, `FALLBACK_CHAIN`)
+  - `metadata` (map[string]string], optional)
+- **Relationships**
+  - Each tenant references multiple `GatewayRequest` records through `tenant_id`.
+  - Policies stored under etcd key `/tenants/{tenant_id}/policy`.
+- **Validation**
+  - `rate_limit_per_min` + `burst_limit` must satisfy p95 governance budget (≤20 ms).
+  - `global_quota_tokens` required for high-risk tenants.
+  - Policy updates must pass schema validation + dry-run simulation before activation.
+- **State Transitions**
+  - `DRAFT` → `ACTIVE` once validation + approval complete.
+  - `ACTIVE` → `SUSPENDED` when quota exhausted or compliance flag triggered.
+  - `SUSPENDED` → `ACTIVE` after quota refill or manual override.
+
+## GatewayRequest
+- **Fields**
+  - `request_id` (ULID, generated at ingress)
+  - `tenant_id` (string, required)
+  - `provider_hint` (optional ProviderProfile.id)
+  - `routing_strategy` (enum: `PRIORITY_LIST`, `LATENCY_OPTIMIZED`, `COST_AWARE`)
+  - `payload_type` (enum: `CHAT_COMPLETION`, `EMBEDDING`, `TOOL_CALL`)
+  - `payload` (opaque JSON normalized to LangChain4j schema)
+  - `slo_trace_id` (string, ties to observability)
+  - `sensitive` (bool, true when PII present; toggles stricter logging)
+  - `created_at` / `deadline_at` (timestamps)
+- **Relationships**
+  - Each request maps to one `TenantPolicy` snapshot and one chosen `ProviderProfile`.
+  - Associated `ObservabilityEvent` entries share `request_id`.
+- **Validation**
+  - `tenant_id` must resolve to active policy; requests rejected otherwise.
+  - `payload` validated against contract schema (see `contracts/gateway.yaml`).
+  - `deadline_at - created_at` cannot exceed tenant SLA; else trimmed.
+- **State Transitions**
+  - `RECEIVED` → `AUTHORIZED` after authn.
+  - `AUTHORIZED` → `GOVERNED` once rate-limits pass.
+  - `GOVERNED` → `ROUTED` when provider chosen.
+  - `ROUTED` → `COMPLETED` (success) or `FAILED` (error/fallback exhausted).
+
+## ObservabilityEvent
+- **Fields**
+  - `request_id` (string, required)
+  - `tenant_id`, `provider_id` (strings, required)
+  - `span_name` (string)
+  - `latency_ms` (float)
+  - `status` (enum: `OK`, `ERROR`, `THROTTLED`, `RETRYING`)
+  - `quota_consumed` (int tokens)
+  - `governance_action` (enum: `ALLOW`, `THROTTLE`, `QUEUE`, `FALLBACK`)
+  - `metrics` (map[string]float64]) exported to Prometheus
+  - `trace_attributes` (map[string]string]) forwarded via OTLP
+  - `logged_at` (timestamp)
+- **Relationships**
+  - Stored/transmitted via Prometheus metrics, Grafana dashboards, OTLP traces/logs.
+  - Linked to `GatewayRequest` for debugging and to `TenantPolicy` for quota auditing.
+- **Validation**
+  - `latency_ms` recorded for every span; missing values trigger warning metric.
+  - `quota_consumed` must never be negative; enforce unsigned ints.
+- **State Transitions**
+  - `EMITTED` → `EXPORTED` once collector ACKs.
+  - `EXPORTED` → `PERSISTED` when Prometheus scrape or trace sink confirms storage; failure increments loss counter.
